@@ -22,6 +22,9 @@ dependencies = [
     "uvicorn[standard]>=0.34.0",
 ]
 
+[project.scripts]
+lumen-social = "lumen_social.surfaces.cli.main:app"
+
 [dependency-groups]
 dev = [
     "httpx>=0.28.0",

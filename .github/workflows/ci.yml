@@ -59,8 +59,8 @@ jobs:
           uv sync --frozen
       - name: Apply Alembic migrations
         run: uv run alembic upgrade head
-      - name: Run PostgreSQL 19 integration suites
-        run: uv run pytest tests/integration/ -v
+      - name: Run PostgreSQL 19 integration and security suites
+        run: uv run pytest tests/integration/ tests/security/ -v
 
   compose-smoke:
     runs-on: ubuntu-latest
