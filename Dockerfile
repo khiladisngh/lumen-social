@@ -13,6 +13,8 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-install-project --no-dev
 
 COPY src ./src
+COPY migrations ./migrations
+COPY alembic.ini ./
 RUN uv sync --frozen --no-dev --no-editable
 
 
@@ -26,6 +28,8 @@ RUN groupadd --gid 10001 lumen \
 WORKDIR /app
 
 COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
+COPY --from=builder --chown=10001:10001 /app/migrations /app/migrations
+COPY --from=builder --chown=10001:10001 /app/alembic.ini /app/alembic.ini
 
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \

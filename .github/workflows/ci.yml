@@ -14,8 +14,10 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-      - name: Sync dependencies
-        run: uv sync --frozen
+      - name: Verify lockfile and sync dependencies
+        run: |
+          uv lock --check
+          uv sync --frozen
       - name: Lint and format check
         run: |
           uv run ruff check .
@@ -51,8 +53,12 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-      - name: Sync dependencies
-        run: uv sync --frozen
+      - name: Verify lockfile and sync dependencies
+        run: |
+          uv lock --check
+          uv sync --frozen
+      - name: Apply Alembic migrations
+        run: uv run alembic upgrade head
       - name: Run PostgreSQL 19 integration suites
         run: uv run pytest tests/integration/ -v
 
@@ -78,11 +84,12 @@ jobs:
         run: |
           docker compose config --quiet
           docker compose build social-api
-      - name: Boot stack, verify non-root UID, and probe /readyz
+      - name: Boot stack, verify non-root UID, migrate, and probe /readyz
         run: |
           docker compose up -d
           uid="$(docker compose exec -T social-api id -u)"
           test "$uid" = "10001"
+          docker compose exec -T social-api alembic upgrade head
           for i in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:8799/readyz >/tmp/readyz.json 2>/dev/null; then
               break
