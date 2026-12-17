@@ -52,6 +52,7 @@ from lumen_social.infra.crypto import TokenCipher
 from lumen_social.infra.db.engine import create_engine_and_sessionmaker
 from lumen_social.infra.db.models import QuotaBucketRow, utcnow
 from lumen_social.infra.db.repositories import UnitOfWork
+from lumen_social.sdk import PluginKind, PluginRegistry
 from lumen_social.surfaces.api.main import create_app
 from lumen_social.surfaces.mcp.server import export_mcp_tool_contracts
 
@@ -70,6 +71,7 @@ accounts_app = typer.Typer(help="Link and inspect encrypted social accounts")
 quota_app = typer.Typer(help="Inspect and debit Pacific Time daily API quotas")
 analytics_app = typer.Typer(help="Record analytics snapshots and evaluate 90d/3mo sunset rules")
 comments_app = typer.Typer(help="Queue comment reply drafts and execute human public-reply gates")
+plugins_app = typer.Typer(help="Inspect discovered Lumen Social plugins and manifests")
 
 app.add_typer(channels_app, name="channels")
 app.add_typer(slots_app, name="slots")
@@ -79,6 +81,7 @@ app.add_typer(accounts_app, name="accounts")
 app.add_typer(quota_app, name="quota")
 app.add_typer(analytics_app, name="analytics")
 app.add_typer(comments_app, name="comments")
+app.add_typer(plugins_app, name="plugins")
 
 
 def _run_async[T](coro: Coroutine[Any, Any, T]) -> T:
@@ -930,6 +933,32 @@ def comments_approve_reply_cmd(
         },
         as_json=as_json,
     )
+
+
+# ------------------------------------------------------------------
+# plugins
+# ------------------------------------------------------------------
+
+
+@plugins_app.command("list")
+def plugins_list_cmd(
+    kind: Annotated[PluginKind | None, typer.Option("--kind", help="Filter by plugin kind")] = None,
+    as_json: Annotated[bool, typer.Option("--json/--no-json")] = True,
+) -> None:
+    """List discovered Lumen Social plugins and manifests."""
+    try:
+        registry = PluginRegistry.discover()
+    except Exception as exc:
+        _fail(str(exc), code=_exit_code_for_error(exc), cause=exc)
+    manifests = registry.list_by_kind(kind) if kind is not None else registry.list_all()
+    if as_json:
+        _emit([manifest.model_dump(mode="json") for manifest in manifests], as_json=True)
+        return
+    if not manifests:
+        typer.echo("No plugins discovered.")
+        return
+    for manifest in manifests:
+        typer.echo(f"{manifest.kind.value}:{manifest.plugin_id} ({manifest.version})")
 
 
 # ------------------------------------------------------------------
