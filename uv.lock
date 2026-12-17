@@ -3,9 +3,15 @@ revision = 5
 requires-python = ">=3.14, <3.16"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
-    "python_full_version < '3.15' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.15' and platform_python_implementation == 'PyPy'",
+    "python_full_version < '3.15' and platform_python_implementation != 'PyPy'",
     "python_full_version < '3.15' and platform_python_implementation == 'PyPy'",
+]
+
+[manifest]
+members = [
+    "lumen-provider-studio",
+    "lumen-social",
 ]
 
 [[package]]
@@ -860,9 +866,25 @@ wheels = [
 ]
 
 [[package]]
+name = "lumen-provider-studio"
+version = "0.1.0"
+source = { editable = "plugins/provider-lumen-studio" }
+dependencies = [
+    { name = "httpx" },
+    { name = "lumen-social" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.28.0" },
+    { name = "lumen-social", editable = "." },
+]
+
+[[package]]
 name = "lumen-social"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["dev", "plugins"]
 dependencies = [
     { name = "alembic" },
     { name = "boto3" },
@@ -889,6 +911,9 @@ dev = [
     { name = "tach" },
     { name = "testcontainers" },
     { name = "ty" },
+]
+plugins = [
+    { name = "lumen-provider-studio" },
 ]
 
 [package.metadata]
@@ -919,6 +944,7 @@ dev = [
     { name = "testcontainers", extras = ["postgres"], specifier = ">=4.9.0" },
     { name = "ty", specifier = ">=0.0.1a1" },
 ]
+plugins = [{ name = "lumen-provider-studio", editable = "plugins/provider-lumen-studio" }]
 
 [[package]]
 name = "mako"

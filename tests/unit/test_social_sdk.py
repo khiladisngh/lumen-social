@@ -913,11 +913,15 @@ def test_typer_cli_plugins_list_outputs_json(monkeypatch: pytest.MonkeyPatch) ->
 
     res_default = runner.invoke(cli_app, ["plugins", "list"])
     assert res_default.exit_code == 0, res_default.output
-    assert json.loads(res_default.stdout) == []
+    assert [(m["kind"], m["plugin_id"]) for m in json.loads(res_default.stdout)] == [
+        ("studio_provider", "lumen-studio"),
+    ]
 
     res_json = runner.invoke(cli_app, ["plugins", "list", "--json"])
     assert res_json.exit_code == 0, res_json.output
-    assert json.loads(res_json.stdout) == []
+    assert [(m["kind"], m["plugin_id"]) for m in json.loads(res_json.stdout)] == [
+        ("studio_provider", "lumen-studio"),
+    ]
 
     res_filtered = runner.invoke(cli_app, ["plugins", "list", "--kind", "publisher", "--json"])
     assert res_filtered.exit_code == 0, res_filtered.output
@@ -925,7 +929,11 @@ def test_typer_cli_plugins_list_outputs_json(monkeypatch: pytest.MonkeyPatch) ->
 
     res_text = runner.invoke(cli_app, ["plugins", "list", "--no-json"])
     assert res_text.exit_code == 0, res_text.output
-    assert "No plugins discovered." in res_text.stdout
+    assert "studio_provider:lumen-studio (0.1.0)" in res_text.stdout
+
+    res_text_empty = runner.invoke(cli_app, ["plugins", "list", "--kind", "publisher", "--no-json"])
+    assert res_text_empty.exit_code == 0, res_text_empty.output
+    assert "No plugins discovered." in res_text_empty.stdout
 
     # Verify populated discovery + --kind filtering through CLI surface.
     populated = PluginRegistry()

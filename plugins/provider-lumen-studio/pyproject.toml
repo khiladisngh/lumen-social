@@ -1,0 +1,23 @@
+[project]
+name = "lumen-provider-studio"
+version = "0.1.0"
+description = "Lumen Studio production-house provider plugin for Lumen Social"
+requires-python = ">=3.14,<3.16"
+license = "MIT"
+dependencies = [
+    "lumen-social",
+    "httpx>=0.28.0",
+]
+
+[project.entry-points."lumen_social.plugins"]
+lumen-studio = "lumen_provider_studio.plugin:LumenStudioClientPlugin"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lumen_provider_studio"]
+
+[tool.uv.sources]
+lumen-social = { workspace = true }

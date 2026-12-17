@@ -10,9 +10,11 @@ ENV UV_COMPILE_BYTECODE=1 \
 WORKDIR /app
 
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --frozen --no-install-project --no-dev
+COPY plugins/provider-lumen-studio/pyproject.toml ./plugins/provider-lumen-studio/
+RUN uv sync --frozen --no-install-workspace --no-dev
 
 COPY src ./src
+COPY plugins ./plugins
 COPY migrations ./migrations
 COPY alembic.ini ./
 RUN uv sync --frozen --no-dev --no-editable
