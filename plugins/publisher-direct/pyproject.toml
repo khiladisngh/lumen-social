@@ -1,0 +1,26 @@
+[project]
+name = "lumen-pub-direct"
+version = "0.1.0"
+description = "Direct platform publisher plugins (YouTube, Instagram, Facebook, Threads) for Lumen Social"
+requires-python = ">=3.14,<3.16"
+license = "MIT"
+dependencies = [
+    "lumen-social",
+    "httpx>=0.28.0",
+]
+
+[project.entry-points."lumen_social.plugins"]
+direct-youtube = "lumen_pub_direct.youtube:DirectYouTubePublisher"
+direct-instagram = "lumen_pub_direct.instagram:DirectInstagramPublisher"
+direct-facebook = "lumen_pub_direct.facebook:DirectFacebookPublisher"
+direct-threads = "lumen_pub_direct.threads:DirectThreadsPublisher"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lumen_pub_direct"]
+
+[tool.uv.sources]
+lumen-social = { workspace = true }

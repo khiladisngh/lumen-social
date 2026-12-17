@@ -38,17 +38,23 @@ dev = [
 plugins = [
     "lumen-provider-studio",
     "lumen-pub-postsyncer",
+    "lumen-pub-direct",
 ]
 
 [tool.uv]
 default-groups = ["dev", "plugins"]
 
 [tool.uv.workspace]
-members = ["plugins/provider-lumen-studio", "plugins/publisher-postsyncer"]
+members = [
+    "plugins/provider-lumen-studio",
+    "plugins/publisher-postsyncer",
+    "plugins/publisher-direct",
+]
 
 [tool.uv.sources]
 lumen-provider-studio = { workspace = true }
 lumen-pub-postsyncer = { workspace = true }
+lumen-pub-direct = { workspace = true }
 
 [build-system]
 requires = ["hatchling>=1.25.0"]

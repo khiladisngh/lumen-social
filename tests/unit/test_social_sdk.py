@@ -912,6 +912,10 @@ def test_typer_cli_plugins_list_outputs_json(monkeypatch: pytest.MonkeyPatch) ->
     runner = CliRunner()
 
     expected_installed = [
+        ("publisher", "direct-facebook"),
+        ("publisher", "direct-instagram"),
+        ("publisher", "direct-threads"),
+        ("publisher", "direct-youtube"),
         ("publisher", "postsyncer"),
         ("studio_provider", "lumen-studio"),
     ]
@@ -928,12 +932,25 @@ def test_typer_cli_plugins_list_outputs_json(monkeypatch: pytest.MonkeyPatch) ->
 
     res_filtered = runner.invoke(cli_app, ["plugins", "list", "--kind", "publisher", "--json"])
     assert res_filtered.exit_code == 0, res_filtered.output
-    assert [m["plugin_id"] for m in json.loads(res_filtered.stdout)] == ["postsyncer"]
+    assert [m["plugin_id"] for m in json.loads(res_filtered.stdout)] == [
+        "direct-facebook",
+        "direct-instagram",
+        "direct-threads",
+        "direct-youtube",
+        "postsyncer",
+    ]
 
     res_text = runner.invoke(cli_app, ["plugins", "list", "--no-json"])
     assert res_text.exit_code == 0, res_text.output
-    assert "publisher:postsyncer (0.1.0)" in res_text.stdout
-    assert "studio_provider:lumen-studio (0.1.0)" in res_text.stdout
+    for expected_line in (
+        "publisher:direct-facebook (0.1.0)",
+        "publisher:direct-instagram (0.1.0)",
+        "publisher:direct-threads (0.1.0)",
+        "publisher:direct-youtube (0.1.0)",
+        "publisher:postsyncer (0.1.0)",
+        "studio_provider:lumen-studio (0.1.0)",
+    ):
+        assert expected_line in res_text.stdout
 
     res_text_empty = runner.invoke(
         cli_app, ["plugins", "list", "--kind", "analytics_provider", "--no-json"]
