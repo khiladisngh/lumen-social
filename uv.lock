@@ -11,6 +11,7 @@ resolution-markers = [
 [manifest]
 members = [
     "lumen-provider-studio",
+    "lumen-pub-postsyncer",
     "lumen-social",
 ]
 
@@ -881,6 +882,21 @@ requires-dist = [
 ]
 
 [[package]]
+name = "lumen-pub-postsyncer"
+version = "0.1.0"
+source = { editable = "plugins/publisher-postsyncer" }
+dependencies = [
+    { name = "httpx" },
+    { name = "lumen-social" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.28.0" },
+    { name = "lumen-social", editable = "." },
+]
+
+[[package]]
 name = "lumen-social"
 version = "0.1.0"
 source = { editable = "." }
@@ -914,6 +930,7 @@ dev = [
 ]
 plugins = [
     { name = "lumen-provider-studio" },
+    { name = "lumen-pub-postsyncer" },
 ]
 
 [package.metadata]
@@ -944,7 +961,10 @@ dev = [
     { name = "testcontainers", extras = ["postgres"], specifier = ">=4.9.0" },
     { name = "ty", specifier = ">=0.0.1a1" },
 ]
-plugins = [{ name = "lumen-provider-studio", editable = "plugins/provider-lumen-studio" }]
+plugins = [
+    { name = "lumen-provider-studio", editable = "plugins/provider-lumen-studio" },
+    { name = "lumen-pub-postsyncer", editable = "plugins/publisher-postsyncer" },
+]
 
 [[package]]
 name = "mako"

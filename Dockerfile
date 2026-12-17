@@ -11,6 +11,7 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock README.md ./
 COPY plugins/provider-lumen-studio/pyproject.toml ./plugins/provider-lumen-studio/
+COPY plugins/publisher-postsyncer/pyproject.toml ./plugins/publisher-postsyncer/
 RUN uv sync --frozen --no-install-workspace --no-dev
 
 COPY src ./src

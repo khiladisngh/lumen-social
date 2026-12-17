@@ -1,0 +1,23 @@
+[project]
+name = "lumen-pub-postsyncer"
+version = "0.1.0"
+description = "PostSyncer PublisherPlugin for Lumen Social"
+requires-python = ">=3.14,<3.16"
+license = "MIT"
+dependencies = [
+    "lumen-social",
+    "httpx>=0.28.0",
+]
+
+[project.entry-points."lumen_social.plugins"]
+postsyncer = "lumen_pub_postsyncer.plugin:PostSyncerPublisherPlugin"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lumen_pub_postsyncer"]
+
+[tool.uv.sources]
+lumen-social = { workspace = true }

@@ -911,27 +911,33 @@ def test_r2_transit_scrubs_presigned_urls_from_exceptions_and_rolls_back_orphans
 def test_typer_cli_plugins_list_outputs_json(monkeypatch: pytest.MonkeyPatch) -> None:
     runner = CliRunner()
 
-    res_default = runner.invoke(cli_app, ["plugins", "list"])
-    assert res_default.exit_code == 0, res_default.output
-    assert [(m["kind"], m["plugin_id"]) for m in json.loads(res_default.stdout)] == [
+    expected_installed = [
+        ("publisher", "postsyncer"),
         ("studio_provider", "lumen-studio"),
     ]
+
+    res_default = runner.invoke(cli_app, ["plugins", "list"])
+    assert res_default.exit_code == 0, res_default.output
+    assert [(m["kind"], m["plugin_id"]) for m in json.loads(res_default.stdout)] == (
+        expected_installed
+    )
 
     res_json = runner.invoke(cli_app, ["plugins", "list", "--json"])
     assert res_json.exit_code == 0, res_json.output
-    assert [(m["kind"], m["plugin_id"]) for m in json.loads(res_json.stdout)] == [
-        ("studio_provider", "lumen-studio"),
-    ]
+    assert [(m["kind"], m["plugin_id"]) for m in json.loads(res_json.stdout)] == expected_installed
 
     res_filtered = runner.invoke(cli_app, ["plugins", "list", "--kind", "publisher", "--json"])
     assert res_filtered.exit_code == 0, res_filtered.output
-    assert json.loads(res_filtered.stdout) == []
+    assert [m["plugin_id"] for m in json.loads(res_filtered.stdout)] == ["postsyncer"]
 
     res_text = runner.invoke(cli_app, ["plugins", "list", "--no-json"])
     assert res_text.exit_code == 0, res_text.output
+    assert "publisher:postsyncer (0.1.0)" in res_text.stdout
     assert "studio_provider:lumen-studio (0.1.0)" in res_text.stdout
 
-    res_text_empty = runner.invoke(cli_app, ["plugins", "list", "--kind", "publisher", "--no-json"])
+    res_text_empty = runner.invoke(
+        cli_app, ["plugins", "list", "--kind", "analytics_provider", "--no-json"]
+    )
     assert res_text_empty.exit_code == 0, res_text_empty.output
     assert "No plugins discovered." in res_text_empty.stdout
 
