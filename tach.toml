@@ -1,0 +1,23 @@
+source_roots = ["src"]
+forbid_circular_dependencies = true
+exclude = ["**/*__pycache__", "**/*egg-info", "**/docs", "**/tests", "**/migrations"]
+
+[[modules]]
+path = "lumen_social.domain"
+depends_on = []
+
+[[modules]]
+path = "lumen_social.sdk"
+depends_on = ["lumen_social.domain"]
+
+[[modules]]
+path = "lumen_social.infra"
+depends_on = ["lumen_social.domain", "lumen_social.sdk"]
+
+[[modules]]
+path = "lumen_social.app"
+depends_on = ["lumen_social.domain", "lumen_social.sdk", "lumen_social.infra"]
+
+[[modules]]
+path = "lumen_social.surfaces"
+depends_on = ["lumen_social.domain", "lumen_social.sdk", "lumen_social.infra", "lumen_social.app"]
